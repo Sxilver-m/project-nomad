@@ -1,48 +1,28 @@
-// import env from '#start/env'
-// import app from '@adonisjs/core/services/app'
-// import { defineConfig, stores } from '@adonisjs/session'
+import env from '#start/env'
+import { defineConfig, stores } from '@adonisjs/session'
 
-// const sessionConfig = defineConfig({
-//   enabled: false,
-//   cookieName: 'adonis-session',
+/**
+ * Sessions back the admin login (see config/auth.ts) and Shield's CSRF secret.
+ *
+ * The cookie store keeps the session encrypted with APP_KEY inside the cookie itself, so no
+ * server-side storage is needed. `secure` defaults to false because most NOMAD installs are
+ * reached over plain HTTP on a LAN; set SESSION_SECURE_COOKIE=true when serving over HTTPS.
+ */
+const sessionConfig = defineConfig({
+  enabled: true,
+  cookieName: 'nomad-session',
+  clearWithBrowser: false,
+  age: env.get('SESSION_MAX_AGE', '7d'),
+  cookie: {
+    path: '/',
+    httpOnly: true,
+    secure: env.get('SESSION_SECURE_COOKIE', false),
+    sameSite: 'lax',
+  },
+  store: 'cookie',
+  stores: {
+    cookie: stores.cookie(),
+  },
+})
 
-//   /**
-//    * When set to true, the session id cookie will be deleted
-//    * once the user closes the browser.
-//    */
-//   clearWithBrowser: false,
-
-//   /**
-//    * Define how long to keep the session data alive without
-//    * any activity.
-//    */
-//   age: '2h',
-
-//   /**
-//    * Configuration for session cookie and the
-//    * cookie store
-//    */
-//   cookie: {
-//     path: '/',
-//     httpOnly: true,
-//     secure: app.inProduction,
-//     sameSite: 'lax',
-//   },
-
-//   /**
-//    * The store to use. Make sure to validate the environment
-//    * variable in order to infer the store name without any
-//    * errors.
-//    */
-//   store: env.get('SESSION_DRIVER'),
-
-//   /**
-//    * List of configured stores. Refer documentation to see
-//    * list of available stores and their config.
-//    */
-//   stores: {
-//     cookie: stores.cookie(),
-//   },
-// })
-
-// export default sessionConfig
+export default sessionConfig

@@ -6,6 +6,7 @@
 | The routes file is used for defining the HTTP routes.
 |
 */
+import AuthController from '#controllers/auth_controller'
 import BenchmarkController from '#controllers/benchmark_controller'
 import ChatsController from '#controllers/chats_controller'
 import ConditionsController from '#controllers/conditions_controller'
@@ -94,6 +95,16 @@ import { searchDrugValidator, interactionsValidator } from '#validators/drug_ref
 import { conditionDrugsValidator } from '#validators/conditions'
 
 transmit.registerRoutes()
+
+// Authentication. These are the only public routes besides /api/health — see
+// app/services/auth/public_paths.ts and app/middleware/require_auth_middleware.ts.
+router.get('/login', [AuthController, 'showLogin'])
+router.post('/login', [AuthController, 'login'])
+router.get('/setup', [AuthController, 'showSetup'])
+router.post('/setup', [AuthController, 'setup'])
+router.post('/logout', [AuthController, 'logout'])
+router.get('/logout', [AuthController, 'logout'])
+router.get('/api/auth/me', [AuthController, 'me'])
 
 router.get('/', [HomeController, 'index'])
 router.get('/home', [HomeController, 'home'])

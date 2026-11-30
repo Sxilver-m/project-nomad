@@ -465,6 +465,28 @@ download_management_compose_file() {
   sed -i "s|MYSQL_PASSWORD=replaceme|MYSQL_PASSWORD=${db_user_password}|g" "$compose_file_path"
   
   echo -e "${GREEN}#${RESET} Docker compose file configured successfully.\\n"
+
+  configure_dozzle_auth
+}
+
+# Dozzle (Service Logs & Metrics) shows every container's logs, which can include secrets, so it
+# runs with a login. Generate its users file with a random password, shown once at the end.
+configure_dozzle_auth() {
+  local dozzle_dir="${NOMAD_DIR}/dozzle"
+  sudo mkdir -p "$dozzle_dir"
+  if [[ -s "${dozzle_dir}/users.yml" ]]; then
+    echo -e "${YELLOW}#${RESET} Keeping existing Dozzle login (${dozzle_dir}/users.yml).\\n"
+    return 0
+  fi
+  DOZZLE_ADMIN_PASSWORD=$(generateRandomPass)
+  if sudo docker run --rm amir20/dozzle:v10.0 generate --name Admin --password "$DOZZLE_ADMIN_PASSWORD" admin \
+      | sudo tee "${dozzle_dir}/users.yml" > /dev/null && [[ -s "${dozzle_dir}/users.yml" ]]; then
+    sudo chmod 600 "${dozzle_dir}/users.yml"
+    echo -e "${GREEN}#${RESET} Dozzle login generated.\\n"
+  else
+    DOZZLE_ADMIN_PASSWORD=""
+    echo -e "${RED}#${RESET} Could not generate the Dozzle login; the logs UI will not start until ${dozzle_dir}/users.yml exists (see management_compose.yaml).\\n"
+  fi
 }
 
 download_helper_scripts() {
@@ -744,6 +766,10 @@ success_message() {
   echo -e "${GREEN}#${RESET} Installation files are located at /opt/project-nomad\\n\n"
   echo -e "${GREEN}#${RESET} Project NOMAD's Command Center should automatically start whenever your device reboots. However, if you need to start it manually, you can always do so by running: ${WHITE_R}${NOMAD_DIR}/start_nomad.sh${RESET}\\n"
   echo -e "${GREEN}#${RESET} You can now access the management interface at http://localhost:8080 or http://${local_ip_address}:8080\\n"
+  echo -e "${GREEN}#${RESET} On first visit you will be asked to create the admin account that protects the management interface.\\n"
+  if [[ -n "${DOZZLE_ADMIN_PASSWORD:-}" ]]; then
+    echo -e "${GREEN}#${RESET} Service Logs (Dozzle, port 9999) login: ${WHITE_R}admin${RESET} / ${WHITE_R}${DOZZLE_ADMIN_PASSWORD}${RESET} (shown only once, store it now)\\n"
+  fi
   echo -e "${GREEN}#${RESET} Thank you for supporting Project NOMAD!\\n"
 }
 

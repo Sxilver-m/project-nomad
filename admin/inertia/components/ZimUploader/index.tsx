@@ -1,6 +1,7 @@
 import Uppy from '@uppy/core'
 import Dashboard from '@uppy/react/dashboard'
 import XHRUpload from '@uppy/xhr-upload'
+import { csrfHeaders } from '~/lib/csrf'
 import '@uppy/core/css/style.min.css'
 import '@uppy/dashboard/css/style.min.css'
 import { useEffect, useRef, useState } from 'react'
@@ -35,6 +36,7 @@ export default function ZimUploader({ onUploadComplete, existingFilenames }: Zim
       autoProceed: false,
     }).use(XHRUpload, {
       endpoint: '/api/zim/upload',
+      headers: () => csrfHeaders(),
       fieldName: 'file',
       getResponseError: (responseText) => {
         try {

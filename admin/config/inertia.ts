@@ -19,6 +19,9 @@ const inertiaConfig = defineConfig({
    * Data that should be shared with all rendered pages
    */
   sharedData: {
+    // The logged-in admin (set by RequireAuthMiddleware); null on the login/setup pages.
+    admin: (ctx) =>
+      ctx.admin ? { username: ctx.admin.user.username, method: ctx.admin.method } : null,
     appVersion: () => SystemService.getAppVersion(),
     environment: process.env.NODE_ENV || 'production',
     aiAssistantName: async () => {
