@@ -46,7 +46,7 @@ export default function Setup({ error }: { error?: string }) {
           onChange={(e) => form.setData('password_confirmation', e.target.value)}
           required
         />
-        <StyledButton fullWidth loading={form.processing}>
+        <StyledButton type="submit" fullWidth loading={form.processing}>
           Create account
         </StyledButton>
       </form>

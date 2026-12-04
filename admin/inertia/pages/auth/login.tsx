@@ -44,7 +44,7 @@ export default function Login({ next, error, passwordLoginEnabled, certificateLo
             onChange={(e) => form.setData('password', e.target.value)}
             required
           />
-          <StyledButton fullWidth loading={form.processing}>
+          <StyledButton type="submit" fullWidth loading={form.processing}>
             Sign in
           </StyledButton>
         </form>
