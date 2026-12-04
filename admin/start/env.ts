@@ -33,7 +33,32 @@ export default await Env.create(new URL('../', import.meta.url), {
   | Variables for configuring session package
   |----------------------------------------------------------
   */
-  //SESSION_DRIVER: Env.schema.enum(['cookie', 'memory'] as const),
+  SESSION_MAX_AGE: Env.schema.string.optional(),
+  SESSION_SECURE_COOKIE: Env.schema.boolean.optional(),
+
+  /*
+  |----------------------------------------------------------
+  | Admin authentication (see docs/authentication.md)
+  |----------------------------------------------------------
+  | AUTH_PASSWORD_LOGIN: allow username/password logins (default true).
+  | AUTH_CERT_MODE: client-certificate logins — 'off' (default), 'proxy'
+  |   (a trusted reverse proxy verifies the certificate and forwards headers)
+  |   or 'tls' (NOMAD terminates TLS itself, see TLS_* below).
+  | AUTH_CERT_TRUSTED_PROXIES: comma-separated IPs/CIDRs allowed to send the
+  |   certificate headers in 'proxy' mode. Required for that mode.
+  | AUTH_CERT_HEADER_VERIFY / AUTH_CERT_HEADER_SUBJECT: header names
+  |   (defaults match nginx: X-SSL-Client-Verify / X-SSL-Client-S-DN).
+  | TLS_CERT_PATH / TLS_KEY_PATH: serve HTTPS directly. TLS_CLIENT_CA_PATH:
+  |   CA bundle used to verify client certificates ('tls' mode).
+  */
+  AUTH_PASSWORD_LOGIN: Env.schema.boolean.optional(),
+  AUTH_CERT_MODE: Env.schema.enum.optional(['off', 'proxy', 'tls'] as const),
+  AUTH_CERT_TRUSTED_PROXIES: Env.schema.string.optional(),
+  AUTH_CERT_HEADER_VERIFY: Env.schema.string.optional(),
+  AUTH_CERT_HEADER_SUBJECT: Env.schema.string.optional(),
+  TLS_CERT_PATH: Env.schema.string.optional(),
+  TLS_KEY_PATH: Env.schema.string.optional(),
+  TLS_CLIENT_CA_PATH: Env.schema.string.optional(),
 
   /*
   |----------------------------------------------------------

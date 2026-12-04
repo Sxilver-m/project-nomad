@@ -11,6 +11,8 @@ export interface StyledButtonProps extends React.HTMLAttributes<HTMLButtonElemen
   size?: 'sm' | 'md' | 'lg'
   loading?: boolean
   fullWidth?: boolean
+  /** Defaults to "button"; use "submit" inside a <form>. */
+  type?: 'button' | 'submit' | 'reset'
 }
 
 const StyledButton: React.FC<StyledButtonProps> = ({

@@ -7,6 +7,7 @@ import {
   IconDashboard,
   IconFolder,
   IconGavel,
+  IconLogout,
   IconHeart,
   IconMapRoute,
   IconMovie,
@@ -23,7 +24,10 @@ import { useSystemSetting } from '~/hooks/useSystemSetting'
 import { SERVICE_NAMES } from '../../constants/service_names'
 
 export default function SettingsLayout({ children }: { children: React.ReactNode }) {
-  const { aiAssistantName } = usePage<{ aiAssistantName: string }>().props
+  const { aiAssistantName, admin } = usePage<{
+    aiAssistantName: string
+    admin: { username: string; method: 'password' | 'certificate' } | null
+  }>().props
   const aiAssistantInstallStatus = useServiceInstalledStatus(SERVICE_NAMES.OLLAMA)
   // Only show the Creator Packs entry on builds that can actually install packs
   // (release-injected key present) — a fork built from source has no key.
@@ -59,6 +63,10 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
     { name: 'API Reference', href: '/reference', icon: IconCode, current: false },
     { name: 'Support the Project', href: '/settings/support', icon: IconHeart, current: false },
     { name: 'Legal Notices', href: '/settings/legal', icon: IconGavel, current: false },
+    // Certificate sessions can't be ended from here (the browser re-presents the certificate).
+    ...(admin?.method === 'password'
+      ? [{ name: `Sign out (${admin.username})`, href: '/logout', icon: IconLogout, current: false }]
+      : []),
   ]
 
   return (

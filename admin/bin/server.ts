@@ -11,6 +11,7 @@
 
 import 'reflect-metadata'
 import { Ignitor, prettyPrintError } from '@adonisjs/core'
+import { createNomadHttpServer } from '../app/utils/http_server.js'
 
 /**
  * URL to the application root. AdonisJS need it to resolve
@@ -47,7 +48,7 @@ new Ignitor(APP_ROOT, { importer: IMPORTER })
     })
   })
   .httpServer()
-  .start()
+  .start((handler) => createNomadHttpServer(handler))
   .catch((error) => {
     process.exitCode = 1
     prettyPrintError(error)
